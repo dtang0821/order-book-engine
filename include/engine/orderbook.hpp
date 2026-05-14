@@ -3,7 +3,7 @@
 #include<deque>
 #include "../models/order.hpp"
 #include "../models/trade.hpp"
-class Orderbook{
+class OrderBook{
     private:
         std::map<double,
             std::deque<Order>, std::greater<double>> buyBook;
