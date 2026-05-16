@@ -1,0 +1,29 @@
+flowchart LR
+    subgraph Producers["Gateway / Producer Side"]
+        Gateway["Single gateway producer thread"]
+        Message["Order"]
+    end
+
+    subgraph Transport["Transport Boundary"]
+        Queue["Bounded SPSC ring buffer"]
+    end
+
+    subgraph Matching["Single Matching Thread"]
+        Runner["EngineRunner"]
+        Engine["MatchingEngine"]
+        Book["OrderBook\nDense price ladder\nPooled intrusive FIFO nodes"]
+    end
+
+    subgraph Outputs["Outputs"]
+        Trades["Trade callback"]
+        MarketData["Market data update\nBest bid / ask + trades"]
+        Logger["Append-only event log"]
+        Replay["ReplayEngine"]
+    end
+
+    Gateway --> Message --> Queue --> Runner --> Engine --> Book
+    Book --> Trades
+    Trades --> MarketData
+    Trades --> Logger
+    Runner --> Logger
+    Logger --> Replay
